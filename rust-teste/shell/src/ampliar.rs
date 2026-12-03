@@ -692,6 +692,12 @@ pub fn start(h: HWND, from: RECT, to: RECT, flags: i32, bar: u32) -> bool {
     if anim::reduce_motion() {
         return false; // Reduzir Movimento: muda de tamanho na hora
     }
+    // nothing to animate: the window is already the target rectangle (a maximized app opening, for
+    // example). Hiding it under a photo for this only froze the window on a still image for up to
+    // 1.6 s and showed it scaled, so tell the caller to just resize it.
+    if from.left == to.left && from.top == to.top && from.right == to.right && from.bottom == to.bottom {
+        return false;
+    }
     if !unsafe { IsWindow(h).as_bool() } || from.right <= from.left || to.right <= to.left || !ready() {
         return false;
     }
